@@ -1,8 +1,8 @@
 import BrandLogo from './BrandLogo.jsx';
 import { useEffect, useState } from 'react';
 import { Link, NavLink } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useAuthModal } from '../context/AuthModalContext.jsx';
+import { useAuth } from '../context/useAuth.js';
+import { useAuthModal } from '../context/useAuthModal.js';
 
 const LINKS = [
   { to: '/', label: 'Home' },

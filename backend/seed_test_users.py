@@ -6,8 +6,8 @@ Run this yourself:
     .venv/bin/python seed_test_users.py
 
 Requires SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY, and SEED_USER_PASSWORD in
-backend/.env (already present; .env and this file are both gitignored).
-Safe to re-run: skips any account that already exists.
+backend/.env (.env is gitignored). Safe to re-run: creates missing accounts
+and resets existing demo accounts to SEED_USER_PASSWORD.
 """
 
 import os
@@ -27,21 +27,30 @@ ACCOUNTS = [
 
 
 def main():
-    existing = {u.email for u in supabase.auth.admin.list_users(per_page=200)}
+    existing = {}
+    page = 1
+    while True:
+        users = supabase.auth.admin.list_users(page=page, per_page=200)
+        for user in users:
+            if user.email:
+                existing[user.email.lower()] = user
+        if len(users) < 200:
+            break
+        page += 1
 
     for acct in ACCOUNTS:
-        if acct["email"] in existing:
-            print(f"skip (already exists): {acct['email']}")
+        user = existing.get(acct["email"].lower())
+        attributes = {
+            "password": acct["password"],
+            "email_confirm": True,
+            "user_metadata": {"full_name": acct["full_name"]},
+        }
+        if user:
+            supabase.auth.admin.update_user_by_id(user.id, attributes)
+            print(f"updated demo account: {acct['email']}")
             continue
 
-        supabase.auth.admin.create_user(
-            {
-                "email": acct["email"],
-                "password": acct["password"],
-                "email_confirm": True,
-                "user_metadata": {"full_name": acct["full_name"]},
-            }
-        )
+        supabase.auth.admin.create_user({"email": acct["email"], **attributes})
         print(f"created: {acct['email']}")
 
 

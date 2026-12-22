@@ -3,7 +3,7 @@ import BrandLogo from './BrandLogo.jsx';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
-import { useAuthModal } from '../context/AuthModalContext.jsx';
+import { useAuthModal } from '../context/useAuthModal.js';
 import PasswordInput from './PasswordInput.jsx';
 import { useBodyScrollLock } from '../hooks/useBodyScrollLock.js';
 

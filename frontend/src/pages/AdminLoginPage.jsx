@@ -3,7 +3,7 @@ import BrandLogo from '../components/BrandLogo.jsx';
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { supabase } from '../lib/supabaseClient';
-import { useAuth } from '../context/AuthContext.jsx';
+import { useAuth } from '../context/useAuth.js';
 import PasswordInput from '../components/PasswordInput.jsx';
 
 export default function AdminLoginPage() {

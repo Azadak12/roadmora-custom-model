@@ -1,7 +1,7 @@
 /* The '5-step career assessment' section on the homepage. Handles: gating (must be logged in), submitting the form to the backend via postAssessment(), and showing ResultsSection once a response comes back. The actual form fields live in components/AssessmentForm.jsx, not here. */
 import { useRef, useState } from 'react';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useAuthModal } from '../context/AuthModalContext.jsx';
+import { useAuth } from '../context/useAuth.js';
+import { useAuthModal } from '../context/useAuthModal.js';
 import { postAssessment } from '../lib/api.js';
 import AssessmentForm from '../components/AssessmentForm.jsx';
 import ResultsSection from '../components/ResultsSection.jsx';

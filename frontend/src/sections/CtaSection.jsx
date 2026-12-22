@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useAuthModal } from '../context/AuthModalContext.jsx';
+import { useAuth } from '../context/useAuth.js';
+import { useAuthModal } from '../context/useAuthModal.js';
 
 export default function CtaSection() {
   const { user } = useAuth();

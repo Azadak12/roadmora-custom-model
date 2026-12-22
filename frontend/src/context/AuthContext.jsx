@@ -1,8 +1,7 @@
 /* Global login/session state, backed by Supabase. Exposes useAuth() -> { user, isAdmin, signOut, ... } to any component. isAdmin is decided by matching the logged-in email against VITE_ADMIN_EMAILS in the .env file. */
-import { createContext, useContext, useEffect, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabaseClient';
-
-const AuthContext = createContext(null);
+import { AuthContext } from './AuthContextValue.js';
 
 const ADMIN_EMAILS = (import.meta.env.VITE_ADMIN_EMAILS || '')
   .split(',')
@@ -42,8 +41,4 @@ export function AuthProvider({ children }) {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-}
-
-export function useAuth() {
-  return useContext(AuthContext);
 }

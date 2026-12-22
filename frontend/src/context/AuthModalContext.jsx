@@ -1,7 +1,6 @@
 /* Controls whether the login/signup popup (components/AuthModal.jsx) is open, and in which mode (login vs signup). Exposes useAuthModal() -> { openAuth(mode) }. */
-import { createContext, useContext, useState } from 'react';
-
-const AuthModalContext = createContext(null);
+import { useState } from 'react';
+import { AuthModalContext } from './AuthModalContextValue.js';
 
 export function AuthModalProvider({ children }) {
   const [isOpen, setIsOpen] = useState(false);
@@ -18,8 +17,4 @@ export function AuthModalProvider({ children }) {
       {children}
     </AuthModalContext.Provider>
   );
-}
-
-export function useAuthModal() {
-  return useContext(AuthModalContext);
 }
