@@ -17,11 +17,23 @@ async function authHeaders() {
   return { Authorization: `Bearer ${session.access_token}` };
 }
 
+// A 401 can mean the cached login token went stale: renew it and retry once.
+// Safe for writes too, because the backend checks the token before doing any work.
+async function authFetch(path, options = {}) {
+  const send = async () => fetch(`${API_BASE_URL}${path}`, {
+    ...options,
+    headers: { ...options.headers, ...(await authHeaders()) },
+  });
+  const res = await send();
+  if (res.status !== 401) return res;
+  const { error } = await supabase.auth.refreshSession();
+  return error ? res : send();
+}
+
 export async function postAssessment(data) {
-  const headers = await authHeaders();
-  const res = await fetch(`${API_BASE_URL}/api/assessment`, {
+  const res = await authFetch('/api/assessment', {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', ...headers },
+    headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify(data),
   });
   // Surface FastAPI's detail message when available; keep a status fallback.
@@ -48,8 +60,7 @@ export async function sendContactMessage(data) {
 }
 
 export async function getResults() {
-  const headers = await authHeaders();
-  const res = await fetch(`${API_BASE_URL}/api/results`, { headers });
+  const res = await authFetch('/api/results');
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.detail || `Server returned ${res.status}`);
@@ -59,8 +70,7 @@ export async function getResults() {
 
 // All admin reads use the same bearer-token and error-handling path.
 async function adminGet(path) {
-  const headers = await authHeaders();
-  const res = await fetch(`${API_BASE_URL}${path}`, { headers });
+  const res = await authFetch(path);
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
     throw new Error(body.detail || `Server returned ${res.status}`);
@@ -73,11 +83,9 @@ export const getAdminUsers = () => adminGet('/api/admin/users');
 export const getAdminResults = () => adminGet('/api/admin/results');
 
 async function adminWrite(path, method, data) {
-  const headers = await authHeaders();
-  const res = await fetch(`${API_BASE_URL}${path}`, {
+  const res = await authFetch(path, {
     method,
-    headers: { ...headers, ...(data ? { 'Content-Type': 'application/json' } : {}) },
-    ...(data ? { body: JSON.stringify(data) } : {}),
+    ...(data ? { headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) } : {}),
   });
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
